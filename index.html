@@ -1,0 +1,806 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>اختبار المحاضرة الثانية: تعريف القاعدة القانونية وخصائصها</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            cairo: ['Cairo', 'sans-serif'],
+          },
+          colors: {
+            surface: {
+              950: '#090812',
+              900: '#110f21',
+              800: '#191630',
+              700: '#242042',
+            },
+            accent: {
+              400: '#a78bfa',
+              500: '#8b5cf6',
+              600: '#7c3aed',
+              700: '#6d28d9',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    /* إعداد الخط العام والخلفية الداكنة المتدرجة */
+    body {
+      font-family: 'Cairo', sans-serif;
+      background-color: #090812;
+      background-image:
+        radial-gradient(circle at 15% 15%, rgba(124, 58, 237, 0.16), transparent 45%),
+        radial-gradient(circle at 85% 80%, rgba(167, 139, 250, 0.10), transparent 45%);
+      color: #f3f4f6;
+      min-height: 100vh;
+    }
+
+    /* حركة ناعمة لظهور البطاقات */
+    @keyframes fadeSlideUp {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .animate-card {
+      animation: fadeSlideUp 0.28s ease-out forwards;
+    }
+
+    /* تحسين شكل شريط التمرير */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #110f21;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #2e2952;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #7c3aed;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-accent-600 selection:text-white">
+  <!-- الحاوية الرئيسية للتطبيق -->
+  <div id="app" class="min-h-screen flex flex-col justify-between py-6 px-4 sm:px-6 lg:px-8 max-w-4xl mx-auto">
+
+    <!-- الرأس العلوي للمحاضرة والاختبار -->
+    <header class="bg-surface-900/90 border border-accent-500/20 rounded-2xl p-5 sm:p-6 shadow-xl backdrop-blur-md mb-6">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div>
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold bg-accent-600/20 text-accent-400 border border-accent-500/30 mb-2">
+            <span>المبادئ العامة للقانون • نظرية القانون</span>
+          </div>
+          <h1 class="text-xl sm:text-2xl font-extrabold text-white leading-snug">
+            المحاضرة الثانية: تعريف القاعدة القانونية وخصائصها
+          </h1>
+          <p class="text-sm text-gray-300 mt-1">
+            وتمييزها عن القواعد الاجتماعية الأخرى (الأخلاق، الدين، العادات والمجاملات)
+          </p>
+        </div>
+
+        <!-- شارة النتيجة الحالية أثناء الاختبار -->
+        <div id="live-score-badge" class="hidden sm:flex flex-col items-end bg-surface-800 border border-white/10 rounded-xl px-4 py-2.5 shrink-0">
+          <span class="text-xs text-gray-400">النقاط الحالية</span>
+          <span id="score-counter" class="text-lg font-extrabold text-accent-400">0 / 0</span>
+        </div>
+      </div>
+
+      <!-- شريط التقدم (يظهر أثناء الأسئلة) -->
+      <div id="progress-wrapper" class="hidden mt-5">
+        <div class="flex items-center justify-between text-xs text-gray-300 mb-2">
+          <span id="question-counter-text">السؤال 1 من 16</span>
+          <span id="question-category-badge" class="px-2.5 py-0.5 rounded-md bg-surface-700 text-accent-400 font-semibold">تصنيف السؤال</span>
+        </div>
+        <div class="w-full h-2.5 bg-surface-800 rounded-full overflow-hidden border border-white/5">
+          <div id="progress-bar" class="h-full bg-gradient-to-l from-accent-400 to-accent-600 rounded-full transition-all duration-300" style="width: 0%;"></div>
+        </div>
+      </div>
+    </header>
+
+    <!-- منطقة المحتوى الديناميكي -->
+    <main id="main-content" class="flex-1 flex flex-col justify-center">
+      <!-- يتم حقن شاشة البداية أو الأسئلة أو النتيجة هنا عبر JavaScript -->
+    </main>
+
+    <!-- صندوق التنبيهات المدمج (بديل آمن عن alert) -->
+    <div id="toast-box" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden max-w-md w-[92%] bg-surface-800 border border-accent-400/50 text-white px-4 py-3 rounded-xl shadow-2xl text-sm font-medium text-center">
+      <span id="toast-message"></span>
+    </div>
+
+    <!-- تذييل الصفحة -->
+    <footer class="mt-8 pt-4 border-t border-white/10 text-center text-xs text-gray-400">
+      اختبار تفاعلي مبني بالكامل على محتوى المحاضرة الثانية — المبادئ العامة للقانون
+    </footer>
+  </div>
+
+  <script>
+    /**
+     * بنك الأسئلة المستمد بالكامل من المحاضرة الثانية:
+     * يشمل:
+     * - معنى القانون لغةً واصطلاحاً والتعريف الجامع للقاعدة القانونية
+     * - خصائص القاعدة القانونية الأربع (تنظيم السلوك مباشر/ضمني، العمومية والتجريد، الإلزام والجزاء بأنواعه الأربعة)
+     * - التمييز بين القاعدة القانونية والأخلاق والدين والعادات والمجاملات
+     * - الأسئلة التطبيقية والاختيارية الواردة في المحاضرة
+     */
+    const QUESTIONS_BANK = [
+      {
+        id: 1,
+        type: 'mcq',
+        category: 'معنى القانون لغةً واصطلاحاً',
+        question: 'ما أصل كلمة «القانون» في اللغة، وما معناها اللغوي الأصلي قبل انتقالها إلى العربية؟',
+        options: [
+          'أصلها يوناني، ومعناها: الشيء المستقيم، المعيار، أو القاعدة',
+          'أصلها لاتيني، ومعناها: التشريع العام أو النظام القضائي',
+          'أصلها عربي خالص، ومعناها: العقوبة المادية الملزمة',
+          'أصلها فرنسي، ومعناها: المصلحة العامة للدولة'
+        ],
+        correctIndex: 0,
+        explanation: 'أصل كلمة «القانون» يوناني ويعني: الشيء المستقيم، المعيار، أو القاعدة. وبعد انتقالها إلى العربية أصبحت تعني: المقياس، القاعدة، أو النظام.'
+      },
+      {
+        id: 2,
+        type: 'mcq',
+        category: 'التعريف الجامع للقاعدة القانونية',
+        question: 'وفق التعريف الجامع الوارد في المحاضرة، القاعدة القانونية هي:',
+        options: [
+          'توصية أخلاقية تهدف إلى السمو بالفرد نحو الكمال دون إلزام مادي',
+          'قاعدة عامة ومجردة وملزمة، تنظم سلوك الأفراد في المجتمع، وتقترن بجزاء مادي توقعه السلطة العامة على من يخالفها',
+          'قاعدة خاصة تصدر لتنظيم واقعة واحدة أو مخاطبة شخص بعينه',
+          'مجموعة من العادات والمجاملات الاجتماعية التي يفرضها الرأي العام'
+        ],
+        correctIndex: 1,
+        explanation: 'التعريف الجامع يجمع عناصر القاعدة القانونية: أنها عامة، ومجردة، وملزمة، وتنظم سلوك الأفراد في المجتمع، وتقترن بجزاء مادي توقعه السلطة العامة على من يخالفها.'
+      },
+      {
+        id: 3,
+        type: 'mcq',
+        category: 'الخاصية الأولى: تنظيم السلوك (مباشر)',
+        question: 'أيٌّ من الحالات التالية يُعد مثالاً على «الإباحة» في تنظيم سلوك الأفراد بصورة مباشرة؟',
+        options: [
+          'إلزام المواطن بأداء الخدمة العسكرية أو وفاء المدين بدينه',
+          'الامتناع عن الإضرار بالغير أو الامتناع عن ارتكاب الجرائم',
+          'منح الأفراد نوعاً من السلوك كحرية العقيدة، وحرية الرأي، وحرية التنقل',
+          'تحديد اختصاصات المحاكم وجهات الإدارة في نظر المنازعات'
+        ],
+        correctIndex: 2,
+        explanation: 'التنظيم المباشر يظهر في صورة: إباحة (منح الأفراد مجالاً كحرية العقيدة والرأي والتنقل)، أو إيجاب (إلزام بعمل كالخدمة العسكرية ووفاء الدين)، أو امتناع (الكف عن سلوك كعدم الإضرار بالغير).'
+      },
+      {
+        id: 4,
+        type: 'mcq',
+        category: 'الخاصية الأولى: تنظيم السلوك (ضمني)',
+        question: 'نصّ قانوني يقرر قاعدة «العقد شريعة المتعاقدين» أو «لا ضرر ولا ضرار» أو يحدد اختصاصات المحاكم يُعد من قبيل:',
+        options: [
+          'تنظيم سلوك الأفراد بصورة ضمنية (غير مباشرة)',
+          'إيجاب مباشر يفرض عقوبة جنائية فورية',
+          'جزاء تأديبي توقعه جهة الإدارة',
+          'قاعدة من قواعد المجاملات الاجتماعية'
+        ],
+        correctIndex: 0,
+        explanation: 'بعض القواعد القانونية لا تتضمن أمراً أو نهياً مباشراً، بل تكتفي بتقرير وضع أو مركز قانوني بصورة ضمنية؛ إما عبر قواعد تتضمن تعريفات ومبادئ كـ «لا ضرر ولا ضرار» و«العقد شريعة المتعاقدين»، أو قواعد تنظيم وتحديد اختصاصات كالمحاكم وجهات الإدارة.'
+      },
+      {
+        id: 5,
+        type: 'mcq',
+        category: 'الخاصية الثانية: العمومية والتجريد',
+        question: 'ما الفارق الدقيق بين «العمومية» و«التجريد» في القاعدة القانونية وفق المحاضرة؟',
+        options: [
+          'العمومية تعني مخاطبة شخص بعينه، والتجريد يعني تطبيقها على واقعة واحدة',
+          'العمومية تعني تطبيق القاعدة على كل واقعة وشخص تتحقق فيه شروطها، والتجريد يعني عدم اتجاه حكمها لشخص معين بذاته أو واقعة معينة بذاتها',
+          'العمومية خاصة بالجزاء المدني، والتجريد خاص بالجزاء الجنائي',
+          'لا يوجد فرق بينهما وهما مترادفان تماماً في كل الأحوال'
+        ],
+        correctIndex: 1,
+        explanation: 'العمومية تعني أن القاعدة تُطبّق على كل واقعة تتحقق فيها شروطها وعلى كل شخص تتوافر فيه شروط الانطباق؛ بينما التجريد يعني أن حكمها لا يتجه إلى شخص معين بذاته ولا يخص واقعة معينة بذاتها.'
+      },
+      {
+        id: 6,
+        type: 'mcq',
+        category: 'الخاصية الثالثة: الصفة الإلزامية والجزاء',
+        question: 'أيٌّ من الأمثلة التالية يندرج تحت «الجزاء المدني» وفق أنواع الجزاءات الأربعة في المحاضرة؟',
+        options: [
+          'الجنايات والجنح والمخالفات',
+          'الإنذار والخصم من المرتب',
+          'قطع العلاقات والحصار',
+          'البطلان، والفسخ، والتعويض، والتنفيذ العيني'
+        ],
+        correctIndex: 3,
+        explanation: 'أنواع الجزاء القانوني الأربعة في المحاضرة هي: (1) مدني: البطلان، الفسخ، التعويض، التنفيذ العيني؛ (2) جنائي: الجنايات، الجنح، المخالفات؛ (3) تأديبي: الإنذار، الخصم من المرتب؛ (4) دولي: قطع العلاقات، الحصار.'
+      },
+      {
+        id: 7,
+        type: 'mcq',
+        category: 'أسئلة المحاضرة الاختيارية',
+        question: 'معاقبة مخالفي القواعد القانونية داخل الدولة:',
+        options: [
+          'عقاب إلهي مؤجل إلى الآخرة',
+          'عقاب تتكفل به الدولة عبر السلطة العامة',
+          'عقاب يقع في صورة انتقام شخصي من المجني عليه'
+        ],
+        correctIndex: 1,
+        explanation: 'الجزاء في القاعدة القانونية مادي محسوس تتكفل بتوقيعه السلطة العامة في الدولة جبرًا بوسائل الإكراه، وليس انتقاماً شخصياً.'
+      },
+      {
+        id: 8,
+        type: 'mcq',
+        category: 'أسئلة المحاضرة الاختيارية',
+        question: 'القانون ملزم:',
+        options: [
+          'للأشخاص الطبيعيين وحدهم',
+          'للأشخاص الاعتباريين وحدهم',
+          'للأشخاص الطبيعيين والاعتباريين (كل من تتوافر فيه شروط الانطباق)'
+        ],
+        correctIndex: 2,
+        explanation: 'القاعدة القانونية عامة وملزمة لكل من تتوافر فيه شروط الانطباق من الأشخاص الطبيعيين والاعتباريين في المجتمع.'
+      },
+      {
+        id: 9,
+        type: 'tf',
+        category: 'التمييز: القانون والأخلاق',
+        question: 'تقتصر القاعدة القانونية في نطاقها على السلوك الخارجي، ولا تحاسب على النية إلا إذا ظهرت في مظهر خارجي، بينما قواعد الأخلاق أوسع نطاقاً وتمتد إلى النية.',
+        correctAnswer: true,
+        explanation: 'عبارة صحيحة: قواعد الأخلاق أوسع نطاقاً وتشمل علاقة الفرد بنفسه وبغيره وتمتد إلى النية، أما القاعدة القانونية فتقتصر على السلوك الخارجي ولا تحاسب على النية إلا إذا ظهرت في مظهر خارجي.'
+      },
+      {
+        id: 10,
+        type: 'tf',
+        category: 'التمييز: القانون والدين',
+        question: 'جزاء قواعد الدين معجّل وتوقعه الدولة، أما جزاء القاعدة القانونية فمؤجّل ويوقعه الخالق سبحانه.',
+        correctAnswer: false,
+        explanation: 'عبارة خاطئة (العكس هو الصحيح): قواعد الدين مصدرها منزل من الله (القرآن والسنة وباقي مصادر الشريعة) وجزاؤها مؤجّل يوقعه الخالق سبحانه؛ أما القاعدة القانونية فمصدرها السلطة العامة وجزاؤها معجّل وتوقعه الدولة.'
+      },
+      {
+        id: 11,
+        type: 'tf',
+        category: 'التمييز: القانون والعادات والمجاملات',
+        question: 'يترتب على مخالفة قواعد العادات والمجاملات جزاء جنائي، وتهدف إلى تحقيق مصالح ضرورية لإقامة النظام والاستقرار.',
+        correctAnswer: false,
+        explanation: 'عبارة خاطئة: قواعد العادات والمجاملات غايتها تحقيق قيم ومصالح كمالية ذات مظهر جمالي (كآداب زيارة المريض)، وجزاؤها استنكار الناس واشمئزاز الرأي العام فقط دون تدخل السلطة العامة.'
+      },
+      {
+        id: 12,
+        type: 'tf',
+        category: 'أسئلة المحاضرة (صح أو خطأ)',
+        question: 'لا يجتمع كلا من الجزاء الجنائي والجزاء المدني في حالة واحدة.',
+        correctAnswer: false,
+        explanation: 'عبارة خاطئة: قد يجتمع الجزاء الجنائي والجزاء المدني في واقعة واحدة؛ فمثلاً قد يرتكب شخص جريمة سرقة أو اعتداء فيستحق جزاءً جنائياً (عقوبة) وجزاءً مدنياً (التعويض عن الضرر الذي لحق بالمضرور).'
+      },
+      {
+        id: 13,
+        type: 'tf',
+        category: 'خصائص القاعدة القانونية',
+        question: 'من خصائص القاعدة القانونية أنها قاعدة عامة ومجردة.',
+        correctAnswer: true,
+        explanation: 'عبارة صحيحة: العمومية والتجريد من الخصائص الأساسية للقاعدة القانونية؛ فهي لا تخاطب شخصاً معيناً بذاته ولا واقعة محددة بذاتها.'
+      },
+      {
+        id: 14,
+        type: 'applied',
+        category: 'موقف تطبيقي (1) — الجزاء التأديبي والاستنكار',
+        question: 'موظف يتأخر عن عمله باستمرار دون عذر، فوبّخه زميله، وأصدرت جهة عمله قراراً بخصم جزء من راتبه. ما نوعا الجزاء هنا، وأيهما جزاء قانوني؟',
+        options: [
+          'توبيخ الزميل استنكار اجتماعي، وخصم الراتب جزاء تأديبي (قانوني) تصدره جهة العمل وفق النظام',
+          'توبيخ الزميل جزاء جنائي، وخصم الراتب جزاء دولي',
+          'كلاهما جزاء مدني يتمثل في الفسخ والتعويض',
+          'توبيخ الزميل جزاء قانوني ملزم، وخصم الراتب مجرد مجاملة'
+        ],
+        correctIndex: 0,
+        explanation: 'توبيخ الزميل يُعد استنكاراً اجتماعياً غير ملزم، بينما الخصم من المرتب يُعد جزاءً تأديبياً (أحد أنواع الجزاء القانوني الأربعة بجانب المدني والجنائي والدولي).'
+      },
+      {
+        id: 15,
+        type: 'applied',
+        category: 'موقف تطبيقي (2) — العمومية والتجريد',
+        question: 'قانون يلزم كل مواطن يبلغ سناً معينة بأداء الخدمة الوطنية. لماذا تُعد هذه القاعدة «عامة ومجردة» ولا تُعد موجهة لشخص بعينه؟',
+        options: [
+          'لأنها تطبق على فئة محددة من المواطنين بالاسم فقط',
+          'لأنها مجردة أي لا تتجه لشخص معين بذاته، وعامة أي تُطبّق على كل من تتوافر فيه شروط السن والانطباق',
+          'لأنها قاعدة أخلاقية تعتمد على الضمير الفردي وحده',
+          'لأنها تتضمن تنظيماً ضمنياً لا يرتبط بأي شروط'
+        ],
+        correctIndex: 1,
+        explanation: 'رغم ارتباط القاعدة بسن معينة، إلا أنها مجردة لأنها لا تخاطب شخصاً معيناً بذاته، وعامة لأنها تشمل كل من تتحقق فيه شروط الانطباق متى بلغ تلك السن.'
+      },
+      {
+        id: 16,
+        type: 'applied',
+        category: 'موقف تطبيقي (3) — النطاق والجزاء',
+        question: 'شخص يكذب على صديق فيشعر بتأنيب الضمير دون أن يعاقبه القانون، بينما يمتنع آخر عن السرقة خوفاً من العقاب. ما الفارق الأساسي بين الحالتين؟',
+        options: [
+          'الكذب على صديق يخضع للجزاء الجنائي، والسرقة تخضع للآداب الاجتماعية فقط',
+          'تأنيب الضمير جزاء أخلاقي معنوي نابع من الضمير، بينما الرادع في السرقة جزاء قانوني مادي توقعه السلطة العامة',
+          'لا يوجد فرق بين الجزاء الأخلاقي والجزاء القانوني من حيث المصدر والسلطة',
+          'الجزاء القانوني دائماً مؤجل ولا يوقعه جهاز الدولة'
+        ],
+        correctIndex: 1,
+        explanation: 'تأنيب الضمير جزاء أخلاقي معنوي مرتبط بالأخلاق التي تهتم بالسمو والضمير، أما العقاب على السرقة فجزاء قانوني مادي محسوس تفرضه السلطة العامة جبرًا لحماية النظام في المجتمع.'
+      }
+    ];
+
+    // حالة التطبيق
+    const state = {
+      questions: [],
+      currentIndex: 0,
+      score: 0,
+      userAnswers: [], // { questionId, isCorrect, selectedAnswer, skipped }
+      isReviewMode: false,
+      reviewList: []
+    };
+
+    // عناصر الواجهة
+    const mainContent = document.getElementById('main-content');
+    const progressWrapper = document.getElementById('progress-wrapper');
+    const progressBar = document.getElementById('progress-bar');
+    const questionCounterText = document.getElementById('question-counter-text');
+    const questionCategoryBadge = document.getElementById('question-category-badge');
+    const liveScoreBadge = document.getElementById('live-score-badge');
+    const scoreCounter = document.getElementById('score-counter');
+    const toastBox = document.getElementById('toast-box');
+    const toastMessage = document.getElementById('toast-message');
+
+    // عرض رسالة تنبيه مؤقتة دون استخدام alert
+    function showToast(msg) {
+      toastMessage.textContent = msg;
+      toastBox.classList.remove('hidden');
+      clearTimeout(showToast._timer);
+      showToast._timer = setTimeout(() => {
+        toastBox.classList.add('hidden');
+      }, 2800);
+    }
+
+    // خلط مصفوفة بطريقة فيشر-ييتس العادلة
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    // بدء الاختبار (مع خيار خلط الأسئلة)
+    function startQuiz(shuffle = false) {
+      try {
+        state.questions = shuffle ? shuffleArray(QUESTIONS_BANK) : [...QUESTIONS_BANK];
+        state.currentIndex = 0;
+        state.score = 0;
+        state.userAnswers = [];
+        state.isReviewMode = false;
+        state.reviewList = [];
+
+        progressWrapper.classList.remove('hidden');
+        liveScoreBadge.classList.remove('hidden');
+        updateHeaderStats();
+        renderQuestion();
+      } catch (err) {
+        showToast('حدث خطأ أثناء بدء الاختبار، يرجى المحاولة مرة أخرى.');
+      }
+    }
+
+    // تحديث شريط التقدم والنتيجة
+    function updateHeaderStats() {
+      const activeList = state.isReviewMode ? state.reviewList : state.questions;
+      const total = activeList.length;
+      const currentNum = Math.min(state.currentIndex + 1, total);
+
+      questionCounterText.textContent = state.isReviewMode
+        ? `مراجعة الأخطاء: ${currentNum} من ${total}`
+        : `السؤال ${currentNum} من ${total}`;
+
+      const pct = total > 0 ? Math.round((currentNum / total) * 100) : 0;
+      progressBar.style.width = `${pct}%`;
+      scoreCounter.textContent = `${state.score} / ${state.questions.length}`;
+    }
+
+    // عرض شاشة البداية
+    function renderStartScreen() {
+      progressWrapper.classList.add('hidden');
+      liveScoreBadge.classList.add('hidden');
+
+      mainContent.innerHTML = `
+        <section class="animate-card bg-surface-900/90 border border-white/10 rounded-2xl p-6 sm:p-8 shadow-2xl">
+          <div class="text-center max-w-2xl mx-auto">
+            <div class="w-16 h-16 rounded-2xl bg-accent-600/20 border border-accent-500/40 text-accent-400 flex items-center justify-center mx-auto mb-5 text-2xl font-extrabold">
+              ⚖️
+            </div>
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-white mb-3">
+              اختبر فهمك للمحاضرة الثانية
+            </h2>
+            <p class="text-gray-300 text-sm sm:text-base leading-relaxed mb-6">
+              يغطي هذا الاختبار التفاعلي كافة محاور المحاضرة الثانية: معنى القانون لغةً واصطلاحاً، التعريف الجامع، الخصائص الأربع للقاعدة القانونية، أنواع الجزاءات الأربعة، والتمييز بين القانون والأخلاق والدين والعادات والمجاملات.
+            </p>
+
+            <!-- بطاقات معلومات سريعة -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-7 text-right">
+              <div class="bg-surface-800/90 border border-white/10 rounded-xl p-4">
+                <div class="text-xs text-accent-400 font-bold mb-1">عدد الأسئلة</div>
+                <div class="text-lg font-extrabold text-white">${QUESTIONS_BANK.length} سؤالاً متنوعاً</div>
+              </div>
+              <div class="bg-surface-800/90 border border-white/10 rounded-xl p-4">
+                <div class="text-xs text-accent-400 font-bold mb-1">أنماط الأسئلة</div>
+                <div class="text-sm font-bold text-white">اختياري، صح/خطأ، ومواقف تطبيقية</div>
+              </div>
+              <div class="bg-surface-800/90 border border-white/10 rounded-xl p-4">
+                <div class="text-xs text-accent-400 font-bold mb-1">التغذية الراجعة</div>
+                <div class="text-sm font-bold text-white">تفسير فوري + مراجعة الأخطاء</div>
+              </div>
+            </div>
+
+            <!-- أزرار البدء -->
+            <div class="flex flex-col sm:flex-row items-center justify-center gap-3">
+              <button
+                id="btn-start-normal"
+                type="button"
+                class="w-full sm:w-auto px-7 py-3.5 rounded-xl bg-accent-600 hover:bg-accent-500 active:scale-[0.99] text-white font-bold text-base shadow-lg shadow-accent-600/30 transition cursor-pointer"
+              >
+                ابدأ الاختبار بالترتيب
+              </button>
+              <button
+                id="btn-start-shuffle"
+                type="button"
+                class="w-full sm:w-auto px-6 py-3.5 rounded-xl bg-surface-800 hover:bg-surface-700 active:scale-[0.99] text-accent-400 border border-accent-500/30 font-bold text-base transition cursor-pointer"
+              >
+                بدء مع خلط الأسئلة عشوائياً
+              </button>
+            </div>
+          </div>
+        </section>
+      `;
+
+      document.getElementById('btn-start-normal').addEventListener('click', () => startQuiz(false));
+      document.getElementById('btn-start-shuffle').addEventListener('click', () => startQuiz(true));
+    }
+
+    // عرض السؤال الحالي (في وضع الاختبار أو وضع مراجعة الأخطاء)
+    function renderQuestion() {
+      const list = state.isReviewMode ? state.reviewList : state.questions;
+      const q = list[state.currentIndex];
+
+      if (!q) {
+        renderResultsScreen();
+        return;
+      }
+
+      updateHeaderStats();
+      questionCategoryBadge.textContent = q.category;
+
+      const existingRecord = state.userAnswers.find(item => item.questionId === q.id);
+      const isAnswered = state.isReviewMode ? true : Boolean(existingRecord);
+
+      let optionsHtml = '';
+
+      if (q.type === 'mcq' || q.type === 'applied') {
+        optionsHtml = q.options.map((opt, idx) => {
+          let btnClass = 'bg-surface-800/90 hover:bg-surface-700 border-white/10 text-gray-100';
+          let badgeClass = 'bg-surface-700 text-gray-300';
+
+          if (isAnswered) {
+            const chosenIdx = existingRecord ? existingRecord.selectedAnswer : -1;
+            if (idx === q.correctIndex) {
+              btnClass = 'bg-emerald-950/70 border-emerald-500 text-emerald-100';
+              badgeClass = 'bg-emerald-500 text-surface-950 font-extrabold';
+            } else if (idx === chosenIdx && idx !== q.correctIndex) {
+              btnClass = 'bg-rose-950/70 border-rose-500 text-rose-100';
+              badgeClass = 'bg-rose-500 text-white font-extrabold';
+            } else {
+              btnClass = 'bg-surface-800/50 border-white/5 text-gray-400 opacity-75';
+            }
+          }
+
+          const letter = ['أ', 'ب', 'ج', 'د'][idx] || (idx + 1);
+
+          return `
+            <button
+              type="button"
+              data-option-index="${idx}"
+              ${isAnswered ? 'disabled' : ''}
+              class="option-btn w-full text-right p-4 rounded-xl border transition flex items-start gap-3.5 ${btnClass} ${isAnswered ? 'cursor-default' : 'cursor-pointer active:scale-[0.995]'}"
+            >
+              <span class="w-7 h-7 rounded-lg flex items-center justify-center text-xs shrink-0 mt-0.5 ${badgeClass}">
+                ${letter}
+              </span>
+              <span class="text-sm sm:text-base font-medium leading-relaxed flex-1">${opt}</span>
+            </button>
+          `;
+        }).join('');
+      } else if (q.type === 'tf') {
+        const choices = [
+          { label: 'صح', value: true },
+          { label: 'خطأ', value: false }
+        ];
+
+        optionsHtml = `
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            ${choices.map(choice => {
+              let btnClass = 'bg-surface-800/90 hover:bg-surface-700 border-white/10 text-gray-100';
+
+              if (isAnswered) {
+                const chosenVal = existingRecord ? existingRecord.selectedAnswer : null;
+                if (choice.value === q.correctAnswer) {
+                  btnClass = 'bg-emerald-950/70 border-emerald-500 text-emerald-100 font-bold';
+                } else if (choice.value === chosenVal && choice.value !== q.correctAnswer) {
+                  btnClass = 'bg-rose-950/70 border-rose-500 text-rose-100 font-bold';
+                } else {
+                  btnClass = 'bg-surface-800/50 border-white/5 text-gray-400 opacity-75';
+                }
+              }
+
+              return `
+                <button
+                  type="button"
+                  data-tf-value="${choice.value}"
+                  ${isAnswered ? 'disabled' : ''}
+                  class="tf-btn w-full p-4 rounded-xl border text-center text-base font-bold transition ${btnClass} ${isAnswered ? 'cursor-default' : 'cursor-pointer active:scale-[0.99]'}"
+                >
+                  ${choice.label}
+                </button>
+              `;
+            }).join('')}
+          </div>
+        `;
+      }
+
+      // صندوق التفسير الفوري عند الإجابة
+      const explanationHtml = isAnswered ? `
+        <div class="mt-5 p-4 sm:p-5 rounded-xl bg-accent-950/50 border border-accent-500/30 animate-card">
+          <div class="flex items-center gap-2 text-sm font-extrabold mb-1.5 ${
+            existingRecord && existingRecord.isCorrect ? 'text-emerald-400' : 'text-accent-400'
+          }">
+            <span>${existingRecord && existingRecord.isCorrect ? '✓ إجابة صحيحة — التوضيح العلمي:' : 'ℹ التوضيح العلمي من المحاضرة:'}</span>
+          </div>
+          <p class="text-sm text-gray-200 leading-relaxed">
+            ${q.explanation}
+          </p>
+        </div>
+      ` : '';
+
+      const isLast = state.currentIndex === list.length - 1;
+      const nextLabel = state.isReviewMode
+        ? (isLast ? 'العودة لملخص النتيجة' : 'الخطأ التالي')
+        : (isLast ? 'عرض النتيجة النهائية' : 'السؤال التالي');
+
+      mainContent.innerHTML = `
+        <article class="animate-card bg-surface-900/90 border border-white/10 rounded-2xl p-5 sm:p-7 shadow-2xl">
+          <div class="flex items-center justify-between gap-2 mb-3">
+            <span class="text-xs font-bold text-accent-400">
+              ${q.type === 'tf' ? 'صح أم خطأ' : q.type === 'applied' ? 'موقف تطبيقي' : 'اختيار من متعدد'}
+            </span>
+            ${state.isReviewMode ? '<span class="text-xs px-2.5 py-0.5 rounded-full bg-rose-500/20 text-rose-300 border border-rose-500/30 font-semibold">سؤال يحتاج مراجعة</span>' : ''}
+          </div>
+
+          <h2 class="text-lg sm:text-xl font-extrabold text-white leading-relaxed mb-5">
+            ${q.question}
+          </h2>
+
+          <div class="space-y-3">
+            ${optionsHtml}
+          </div>
+
+          ${explanationHtml}
+
+          <div class="mt-6 pt-4 border-t border-white/10 flex flex-wrap items-center justify-between gap-3">
+            <button
+              type="button"
+              id="btn-restart-top"
+              class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-gray-300 hover:text-white bg-surface-800 hover:bg-surface-700 border border-white/10 transition cursor-pointer"
+            >
+              إعادة الاختبار
+            </button>
+
+            <button
+              type="button"
+              id="btn-next-question"
+              ${!isAnswered ? 'disabled' : ''}
+              class="px-6 py-3 rounded-xl text-sm sm:text-base font-bold transition ${
+                isAnswered
+                  ? 'bg-accent-600 hover:bg-accent-500 text-white shadow-lg shadow-accent-600/25 cursor-pointer'
+                  : 'bg-surface-800 text-gray-500 border border-white/5 cursor-not-allowed'
+              }"
+            >
+              ${nextLabel}
+            </button>
+          </div>
+        </article>
+      `;
+
+      // ربط أحداث الاختيار المتعدد والمواقف التطبيقية
+      document.querySelectorAll('.option-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const selectedIdx = Number(btn.getAttribute('data-option-index'));
+          handleAnswerSelection(q, selectedIdx, selectedIdx === q.correctIndex);
+        });
+      });
+
+      // ربط أحداث صح / خطأ
+      document.querySelectorAll('.tf-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const selectedVal = btn.getAttribute('data-tf-value') === 'true';
+          handleAnswerSelection(q, selectedVal, selectedVal === q.correctAnswer);
+        });
+      });
+
+      // زر الانتقال للسؤال التالي أو النتيجة
+      document.getElementById('btn-next-question').addEventListener('click', () => {
+        if (!isAnswered) {
+          showToast('اختر إجابة أولاً لعرض التفسير والانتقال.');
+          return;
+        }
+        state.currentIndex += 1;
+        if (state.currentIndex < list.length) {
+          renderQuestion();
+        } else {
+          if (state.isReviewMode) {
+            state.isReviewMode = false;
+          }
+          renderResultsScreen();
+        }
+      });
+
+      // زر إعادة الاختبار من البداية
+      document.getElementById('btn-restart-top').addEventListener('click', () => {
+        renderStartScreen();
+        showToast('تمت إعادة ضبط الاختبار.');
+      });
+    }
+
+    // تسجيل الإجابة وتحديث النقاط وإعادة عرض السؤال بالتفسير
+    function handleAnswerSelection(question, selectedAnswer, isCorrect) {
+      if (state.userAnswers.some(a => a.questionId === question.id)) return;
+
+      state.userAnswers.push({
+        questionId: question.id,
+        selectedAnswer,
+        isCorrect
+      });
+
+      if (isCorrect) {
+        state.score += 1;
+      }
+
+      updateHeaderStats();
+      renderQuestion();
+    }
+
+    // عرض شاشة النتيجة النهائية ومراجعة الأخطاء
+    function renderResultsScreen() {
+      progressWrapper.classList.add('hidden');
+      liveScoreBadge.classList.add('hidden');
+
+      const total = state.questions.length;
+      const pct = Math.round((state.score / total) * 100);
+
+      const wrongAnswers = state.userAnswers.filter(a => !a.isCorrect);
+      const wrongQuestions = wrongAnswers
+        .map(a => state.questions.find(q => q.id === a.questionId))
+        .filter(Boolean);
+
+      let gradeTitle = 'تحتاج إلى مراجعة المحاضرة';
+      let gradeColor = 'text-amber-400';
+      if (pct >= 90) {
+        gradeTitle = 'ممتاز جداً — إتقان متميز لمحتوى المحاضرة';
+        gradeColor = 'text-emerald-400';
+      } else if (pct >= 75) {
+        gradeTitle = 'جيد جداً — فهم واضح لخصائص القاعدة القانونية';
+        gradeColor = 'text-accent-400';
+      } else if (pct >= 50) {
+        gradeTitle = 'مقبول — راجع الفروق بين القواعد الاجتماعية والجزاءات';
+        gradeColor = 'text-sky-400';
+      }
+
+      mainContent.innerHTML = `
+        <section class="animate-card bg-surface-900/90 border border-white/10 rounded-2xl p-6 sm:p-8 shadow-2xl">
+          <div class="text-center max-w-2xl mx-auto">
+            <div class="inline-flex items-center justify-center w-24 h-24 rounded-full bg-surface-800 border-2 border-accent-500/50 mb-4 shadow-lg">
+              <span class="text-2xl sm:text-3xl font-extrabold text-white">${pct}%</span>
+            </div>
+
+            <h2 class="text-xl sm:text-2xl font-extrabold ${gradeColor} mb-2">
+              ${gradeTitle}
+            </h2>
+            <p class="text-gray-300 text-sm sm:text-base mb-6">
+              أجبت بشكل صحيح على <strong class="text-white">${state.score}</strong> من أصل <strong class="text-white">${total}</strong> سؤالاً.
+            </p>
+
+            <!-- إحصائيات سريعة -->
+            <div class="grid grid-cols-2 gap-3 mb-7 max-w-md mx-auto">
+              <div class="bg-emerald-950/40 border border-emerald-500/30 rounded-xl p-3.5">
+                <div class="text-xs text-emerald-300 font-bold">إجابات صحيحة</div>
+                <div class="text-xl font-extrabold text-emerald-400 mt-0.5">${state.score}</div>
+              </div>
+              <div class="bg-rose-950/40 border border-rose-500/30 rounded-xl p-3.5">
+                <div class="text-xs text-rose-300 font-bold">إجابات غير صحيحة</div>
+                <div class="text-xl font-extrabold text-rose-400 mt-0.5">${wrongQuestions.length}</div>
+              </div>
+            </div>
+
+            <!-- أزرار المراجعة وإعادة الاختبار -->
+            <div class="flex flex-col sm:flex-row items-center justify-center gap-3">
+              ${wrongQuestions.length > 0 ? `
+                <button
+                  type="button"
+                  id="btn-review-mistakes"
+                  class="w-full sm:w-auto px-6 py-3.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-bold text-sm sm:text-base shadow-lg shadow-rose-600/25 transition cursor-pointer"
+                >
+                  مراجعة الأخطاء وتصحيحها (${wrongQuestions.length})
+                </button>
+              ` : ''}
+
+              <button
+                type="button"
+                id="btn-retake-same"
+                class="w-full sm:w-auto px-6 py-3.5 rounded-xl bg-accent-600 hover:bg-accent-500 text-white font-bold text-sm sm:text-base shadow-lg shadow-accent-600/25 transition cursor-pointer"
+              >
+                إعادة الاختبار
+              </button>
+
+              <button
+                type="button"
+                id="btn-retake-shuffle"
+                class="w-full sm:w-auto px-5 py-3.5 rounded-xl bg-surface-800 hover:bg-surface-700 text-accent-400 border border-accent-500/30 font-bold text-sm sm:text-base transition cursor-pointer"
+              >
+                إعادة بترتيب عشوائي
+              </button>
+            </div>
+          </div>
+
+          ${wrongQuestions.length > 0 ? `
+            <!-- ملخص سريع للأخطاء أسفل النتيجة -->
+            <div class="mt-8 pt-6 border-t border-white/10">
+              <h3 class="text-base font-extrabold text-white mb-4">ملخص الأسئلة التي تحتاج إلى مراجعة:</h3>
+              <div class="space-y-3">
+                ${wrongQuestions.map(wq => `
+                  <div class="bg-surface-800/80 border border-white/10 rounded-xl p-4">
+                    <div class="text-xs text-accent-400 font-bold mb-1">${wq.category}</div>
+                    <div class="text-sm font-bold text-white mb-2">${wq.question}</div>
+                    <p class="text-xs sm:text-sm text-gray-300 leading-relaxed">${wq.explanation}</p>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          ` : ''}
+        </section>
+      `;
+
+      const reviewBtn = document.getElementById('btn-review-mistakes');
+      if (reviewBtn) {
+        reviewBtn.addEventListener('click', () => {
+          state.isReviewMode = true;
+          state.reviewList = wrongQuestions;
+          state.currentIndex = 0;
+          progressWrapper.classList.remove('hidden');
+          liveScoreBadge.classList.remove('hidden');
+          renderQuestion();
+        });
+      }
+
+      document.getElementById('btn-retake-same').addEventListener('click', () => startQuiz(false));
+      document.getElementById('btn-retake-shuffle').addEventListener('click', () => startQuiz(true));
+    }
+
+    // تهيئة التطبيق عند التحميل
+    document.addEventListener('DOMContentLoaded', () => {
+      renderStartScreen();
+    });
+  </script>
+</body>
+</html>
